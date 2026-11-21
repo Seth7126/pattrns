@@ -1,0 +1,30 @@
+name: Build Windows  
+  
+on:  
+  push:  
+    branches: [ "master" ]  
+  workflow_dispatch:  
+  
+jobs:  
+  build-windows:  
+    runs-on: windows-latest  
+    steps:  
+      - name: Checkout  
+        uses: actions/checkout@v4  
+        with:  
+          submodules: recursive  
+  
+      - name: Install Rust  
+        uses: actions-rust-lang/setup-rust-toolchain@v1  
+        with:  
+          toolchain: stable  
+          target: x86_64-pc-windows-msvc  
+  
+      - name: Build play-script example  
+        run: cargo build --release --example play-script --features "scripting player cpal-output"  
+  
+      - name: Upload artifact  
+        uses: actions/upload-artifact@v4  
+        with:  
+          name: pattrs-play-script-win10  
+          path: target/release/examples/play-script.exe
