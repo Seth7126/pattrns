@@ -20,8 +20,22 @@ jobs:
           toolchain: stable  
           target: x86_64-pc-windows-msvc  
   
+      - name: Download ASIO SDK  
+        shell: powershell  
+        run: Invoke-WebRequest -Uri "https://www.steinberg.net/asiosdk" -OutFile "$env:RUNNER_TEMP\asio.zip"  
+  
+      - name: Extract ASIO SDK  
+        shell: powershell  
+        run: Expand-Archive -Path "$env:RUNNER_TEMP\asio.zip" -DestinationPath "$env:RUNNER_TEMP\asio_sdk" -Force  
+  
+      - name: Locate ASIO SDK dir  
+        shell: powershell  
+        run: Get-ChildItem "$env:RUNNER_TEMP\asio_sdk" -Recurse -Filter "asiodrivers.h" | Select-Object -First 1 | ForEach-Object { Add-Content $env:GITHUB_ENV "CPAL_ASIO_DIR=$($_.DirectoryName -replace '\\host$','')" }  
+  
       - name: Build play-script example  
-        run: cargo build --release --example play-script --features "scripting player cpal-output"  
+        run: cargo build --release --example play-script --features "player cpal-output" 
+      - name: Build play example
+        run: cargo build --release --example play --features "player cpal-output"
   
       - name: Upload artifact  
         uses: actions/upload-artifact@v4  
