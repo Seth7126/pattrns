@@ -1,0 +1,25 @@
+[package]
+name = "vst3info-tool"
+version = "0.2.7"
+edition = "2024"
+"authors" = ["Jurek Raben"]
+repository = "https://github.com/Jurek-Raben/DawProject-Tool"
+
+[dependencies]
+json = "0.12.4"
+vst3 = "0.1.2"
+libloading = "0.8.8"
+vst-tool-common = { path = "../vst-tool-common" }
+
+[target.'cfg(unix)'.dependencies]
+libc = "0.2.175"
+
+[target.'cfg(windows)'.dependencies]
+winapi = { version = "0.3", features = [
+    "winnt",
+    "fileapi",
+    "processenv",
+    "winbase",
+    "handleapi",
+    "std"
+] }
